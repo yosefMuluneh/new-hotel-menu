@@ -1,48 +1,22 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isManager() {
-      return request.auth != null && request.auth.token.manager == true;
-    }
-
+    // This app intentionally uses a client-side PIN gate, not Firebase Authentication.
+    // Anyone can bypass the PIN and read or modify these documents directly.
     match /categories/{categoryId} {
-      allow read: if true;
-      allow create, update, delete: if isManager();
+      allow read, write: if true;
     }
 
     match /menuItems/{menuItemId} {
-      allow read: if true;
-      allow create, update, delete: if isManager();
+      allow read, write: if true;
     }
 
     match /waiterCalls/{callId} {
-      allow create: if (request.auth == null || isManager())
-        && request.resource.data.keys().hasOnly(['id', 'tableOrRoom', 'serviceType', 'reason', 'note', 'status', 'createdAt'])
-        && request.resource.data.id == callId
-        && request.resource.data.serviceType == 'waiter'
-        && request.resource.data.reason in ['bill', 'order', 'refill-water', 'urgent']
-        && request.resource.data.tableOrRoom is string
-        && request.resource.data.tableOrRoom.size() > 0
-        && request.resource.data.tableOrRoom.size() <= 40
-        && request.resource.data.note is string
-        && request.resource.data.note.size() <= 1000
-        && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt is int;
-      allow read, update, delete: if isManager();
+      allow read, write: if true;
     }
 
-    // This document may contain legacy sensitive fields. It is never public.
     match /hotelConfig/{configId} {
-      allow read, create, update, delete: if isManager();
-    }
-
-    // Manager PIN hashes and login throttling are server-only.
-    match /managerAuth/{documentId} {
-      allow read, write: if false;
-    }
-
-    match /managerLoginAttempts/{attemptId} {
-      allow read, write: if false;
+      allow read, write: if true;
     }
 
     match /{document=**} {
