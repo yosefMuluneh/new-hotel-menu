@@ -109,7 +109,7 @@ export default function MenuPage() {
 
         <div className="flex items-end justify-between gap-4 pb-2 pt-8 sm:pt-10">
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a27b3d]">Explore our menu</p><h2 className="mt-1 font-serif text-3xl text-[#183d2f] sm:text-4xl">Made with care.</h2></div>
-          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : \`\${matchingItems.length} \${matchingItems.length === 1 ? 'dish' : 'dishes'}\`}</p>
+          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : `${matchingItems.length} ${matchingItems.length === 1 ? 'dish' : 'dishes'}`}</p>
         </div>
 
         <MenuSections
