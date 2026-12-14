@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, Bell, Check, CheckCircle2, LoaderCircle, X } from 'lucide-react'
 import { createWaiterCall, type WaiterReason } from '../../../lib/waiterCalls'
 
@@ -18,6 +18,16 @@ export function CallWaiterModal({ open, initialReason, initialNote, onClose }: P
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      setTableOrRoom('')
+      setWaiterReason(initialReason)
+      setWaiterNote(initialNote)
+      setError(null)
+      setSubmitted(false)
+    }
+  }, [open, initialReason, initialNote])
 
   if (!open) return null
 
