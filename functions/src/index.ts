@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { initializeApp, getApps } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -16,7 +17,6 @@ export const verifyManagerPin = onCall(
     if (!pin || pin.length > 64) throw new HttpsError('invalid-argument', 'Enter a valid manager PIN.')
 
     const ip = request.rawRequest.ip || 'unknown'
-    const { createHash } = await import('node:crypto')
     const attemptId = createHash('sha256').update(ip).digest('hex')
     const attemptRef = store.collection('managerLoginAttempts').doc(attemptId)
     const now = Date.now()
