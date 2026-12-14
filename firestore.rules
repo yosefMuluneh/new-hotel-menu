@@ -36,7 +36,11 @@ service cloud.firestore {
       allow read, create, update, delete: if isManager();
     }
 
-    // Server-only login throttling state.
+    // Manager PIN hashes and login throttling are server-only.
+    match /managerAuth/{documentId} {
+      allow read, write: if false;
+    }
+
     match /managerLoginAttempts/{attemptId} {
       allow read, write: if false;
     }
