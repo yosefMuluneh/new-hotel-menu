@@ -25,7 +25,7 @@ npx firebase-tools use favorable-scope-slj64
 npx firebase-tools functions:secrets:set MANAGER_PIN
 ```
 
-When prompted, enter the new PIN directly into the terminal. The value is stored in Google Secret Manager and is not committed to this repository.
+When prompted, enter a new 6–12 digit numeric PIN directly into the terminal. It is used only for the first manager login, then the function migrates it to a salted server-side hash in a server-only Firestore document. The value is stored in Google Secret Manager and is not committed to this repository. After signing in, you can rotate the PIN from Hotel settings.
 
 ## 3. Confirm Firebase prerequisites
 
@@ -44,7 +44,7 @@ npx firebase-tools deploy --only functions,firestore,storage
 
 The Firestore rules target the existing named database configured in `firebase.json`. They keep public menu reads and guest waiter-call creation, while reserving menu writes, waiter-call reads/updates, and hotel settings for users with the server-issued `manager` custom claim.
 
-**Important:** deploying these rules replaces the rules currently configured for this database. Review `firestore.rules` before deployment. The old `hotelConfig/active_settings.managerPin` field is no longer used; the manager settings page removes that legacy field when settings are next saved.
+**Important:** deploying these rules replaces the rules currently configured for this database. Review `firestore.rules` before deployment. The old `hotelConfig/active_settings.managerPin` field is no longer used; the manager settings page removes that legacy field when hotel settings are next saved. The PIN hash is stored separately in the server-only `managerAuth/credentials` document, which client SDKs cannot read.
 
 ## 5. Run and verify the frontend
 
