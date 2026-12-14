@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, CheckCircle2, ChevronDown, ImagePlus, Link2, LoaderCircle, Upload, X } from 'lucide-react'
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
-import { storage } from '../../../lib/firebase'
+import { uploadFiles } from '../../../lib/uploadthing'
 import type { MenuCategory, MenuItem } from '../../../lib/menu'
 
 type Props = {
@@ -15,23 +14,8 @@ type Props = {
 type ImageMode = 'upload' | 'url'
 
 function getUploadError(reason: unknown) {
-  const error = reason as { code?: string; message?: string; customData?: { serverResponse?: string } }
-  const code = error?.code || ''
   console.error('Menu image upload failed:', reason)
-
-  if (code === 'storage/unauthorized') {
-    return 'Firebase Storage denied this upload. Deploy the current storage.rules and try again.'
-  }
-  if (code === 'storage/bucket-not-found' || code === 'storage/project-not-found') {
-    return 'The configured Firebase Storage bucket could not be found. Check VITE_FIREBASE_STORAGE_BUCKET in your local environment.'
-  }
-  if (code === 'storage/unknown') {
-    return 'Firebase Storage returned an unknown server error. Check that Storage is enabled, VITE_FIREBASE_STORAGE_BUCKET matches the bucket in Firebase Console, and the current Storage rules are deployed. You can use an image URL instead.'
-  }
-  if (code.startsWith('storage/')) {
-    return `Image upload failed (${code.replace('storage/', '')}). ${error.message || 'Check Firebase Storage and try again.'}`
-  }
-  return error instanceof Error ? error.message : 'Unable to upload this image.'
+  return reason instanceof Error ? reason.message : 'Unable to upload this image. Please try again.'
 }
 
 export function MenuItemEditor({ open, item, categories, onClose, onSave }: Props) {
@@ -110,12 +94,8 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
         setError('Choose a valid image file.')
         return
       }
-      if (imageFile.size > 5 * 1024 * 1024) {
-        setError('Image must be smaller than 5 MB.')
-        return
-      }
-      if (!storage) {
-        setError('Firebase Storage is not configured. You can switch to Image URL instead.')
+      if (imageFile.size > 4 * 1024 * 1024) {
+        setError('Image must be 4 MB or smaller.')
         return
       }
     }
@@ -124,11 +104,11 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
     setError('')
     try {
       if (imageMode === 'upload' && imageFile) {
-        const safeName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-        const path = `menu-items/${crypto.randomUUID()}-${safeName}`
         try {
-          const uploaded = await uploadBytes(ref(storage!, path), imageFile, { contentType: imageFile.type })
-          finalImage = await getDownloadURL(uploaded.ref)
+          const uploaded = await uploadFiles('menuImage', { files: [imageFile] })
+          const uploadedImage = uploaded[0]
+          if (!uploadedImage?.ufsUrl) throw new Error('Upload completed but no image URL was returned.')
+          finalImage = uploadedImage.ufsUrl
         } catch (uploadError) {
           throw new Error(getUploadError(uploadError))
         }
@@ -199,7 +179,7 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
           <div className="sm:col-span-2">
             <div className="mb-2 flex items-center justify-between gap-3">
               <label className="text-sm font-semibold text-[#244333]">Dish image</label>
-              <span className="text-[11px] text-[#999487]">Optional · up to 5 MB</span>
+              <span className="text-[11px] text-[#999487]">Optional · up to 4 MB</span>
             </div>
             <div className="mb-3 inline-flex rounded-xl bg-[#f2f0e8] p-1">
               <button type="button" onClick={() => { setImageMode('upload'); setError('') }} className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${imageMode === 'upload' ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'text-[#667168] hover:text-[#173f30]'}`}><Upload size={14}/>Upload image</button>
@@ -219,7 +199,7 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
                   <>
                     <span className="mb-2 grid size-11 place-items-center rounded-xl bg-[#e8eee7] text-[#315d43] transition group-hover:bg-[#dce8dc]"><ImagePlus size={21}/></span>
                     <span className="text-sm font-semibold text-[#244333]">Choose a dish photo</span>
-                    <span className="mt-1 text-xs text-[#858579]">PNG, JPG, WEBP or GIF · maximum 5 MB</span>
+                    <span className="mt-1 text-xs text-[#858579]">PNG, JPG, WEBP or GIF · maximum 4 MB</span>
                     <span className="mt-3 rounded-lg border border-[#d9d2c1] bg-white px-3 py-1.5 text-xs font-semibold text-[#315d43]">Browse files</span>
                   </>
                 )}
