@@ -1,4 +1,4 @@
-import { collection, deleteDoc, deleteField, doc, onSnapshot, query, setDoc, updateDoc, writeBatch, getDocs } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch, getDocs } from 'firebase/firestore'
 import { db } from '../../../lib/firebase'
 import type { MenuCategory, MenuItem } from '../../../lib/menu'
 function database() { if (!db) throw new Error('Firestore is not configured.'); return db }
