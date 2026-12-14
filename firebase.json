@@ -4,6 +4,5 @@
       "database": "ai-studio-ethiopiastartupi-ae94ad6c-6c9c-4ab7-8c0a-017735c9e53e",
       "rules": "firestore.rules"
     }
-  ],
-  "storage": { "rules": "storage.rules" }
+  ]
 }
