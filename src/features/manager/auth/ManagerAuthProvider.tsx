@@ -30,6 +30,8 @@ export function ManagerAuthProvider({ children }: { children: ReactNode }) {
       await auth.currentUser?.getIdToken(true)
       const token = await auth.currentUser?.getIdTokenResult()
       if (token?.claims.manager !== true) throw new Error('This account does not have manager access.')
+      setUser(auth.currentUser)
+      setIsManager(true)
     },
     async logout() { if (auth) await signOut(auth) },
   }), [user, loading, isManager])
