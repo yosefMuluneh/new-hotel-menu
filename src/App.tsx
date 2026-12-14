@@ -1,6 +1,20 @@
-import { useMemo, useState } from 'react'
-import { AlertCircle, Check, Clock3, Flame, Leaf, Search, SlidersHorizontal, UtensilsCrossed, X } from 'lucide-react'
+import { useMemo, useState, type FormEvent } from 'react'
+import {
+  AlertCircle,
+  Bell,
+  Check,
+  CheckCircle2,
+  Clock3,
+  Flame,
+  Leaf,
+  LoaderCircle,
+  Search,
+  SlidersHorizontal,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react'
 import { useMenuData, type MenuItem } from './lib/menu'
+import { createWaiterCall, type WaiterReason } from './lib/waiterCalls'
 
 const dietaryFilters = [
   { value: 'vegetarian', label: 'Vegetarian' },
@@ -9,8 +23,15 @@ const dietaryFilters = [
   { value: 'dairy-free', label: 'Dairy free' },
 ]
 
+const waiterReasons: { value: WaiterReason; label: string; description: string }[] = [
+  { value: 'bill', label: 'Bill', description: 'Request your bill' },
+  { value: 'order', label: 'Order', description: 'Place an order' },
+  { value: 'refill-water', label: 'Refill water', description: 'Request more water' },
+  { value: 'urgent', label: 'Urgent', description: 'I need assistance' },
+]
+
 function formatPrice(price: number, currency?: string) {
-  return `${price.toLocaleString('en-ET')} ${currency || 'Br'}`
+  return price.toLocaleString('en-ET') + ' ' + (currency || 'Br')
 }
 
 function DishCard({ item, onSelect }: { item: MenuItem; onSelect: (item: MenuItem) => void }) {
@@ -18,30 +39,30 @@ function DishCard({ item, onSelect }: { item: MenuItem; onSelect: (item: MenuIte
     <button
       type="button"
       onClick={() => onSelect(item)}
-      className="group overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white text-left shadow-[0_3px_14px_rgba(18,48,35,0.035)] transition duration-200 hover:-translate-y-1 hover:border-[#c99a42]/60 hover:shadow-[0_14px_35px_rgba(18,48,35,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99a42]"
+      className="group flex w-full flex-row overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white text-left shadow-[0_3px_14px_rgba(18,48,35,0.035)] transition duration-200 hover:-translate-y-0.5 hover:border-[#c99a42]/60 hover:shadow-[0_14px_35px_rgba(18,48,35,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99a42] sm:block"
     >
-      <div className="relative aspect-[5/3] overflow-hidden bg-[#e9e6dc]">
+      <div className="relative h-32 w-28 shrink-0 overflow-hidden bg-[#e9e6dc] sm:h-auto sm:aspect-[5/3] sm:w-full">
         {item.imageUrl ? (
           <img src={item.imageUrl} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" onError={(event) => { event.currentTarget.style.display = 'none' }} />
         ) : (
-          <div className="grid h-full place-items-center text-[#9b9b87]"><UtensilsCrossed size={34} strokeWidth={1.3} /></div>
+          <div className="grid h-full place-items-center text-[#9b9b87]"><UtensilsCrossed size={27} strokeWidth={1.3} /></div>
         )}
-        {item.isPopular && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#173f30] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#f4d38b]"><Flame size={12} /> Guest favourite</span>}
-        {!item.isAvailable && <span className="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white">Unavailable</span>}
+        {item.isPopular && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-[#173f30] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.08em] text-[#f4d38b] sm:left-3 sm:top-3 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.12em]"><Flame size={10} /> Popular</span>}
+        {!item.isAvailable && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-1 text-[8px] font-semibold uppercase tracking-wider text-white sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:text-[10px]">Unavailable</span>}
       </div>
-      <div className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4 sm:py-5">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="font-semibold leading-snug text-[#183d2f] group-hover:text-[#9a6c22]">{item.name}</h3>
-            {item.nameAmharic && <p className="mt-1 text-sm text-[#8a887d]" lang="am">{item.nameAmharic}</p>}
+            <h3 className="font-semibold leading-snug text-[#183d2f] group-hover:text-[#9a6c22] sm:text-base">{item.name}</h3>
+            {item.nameAmharic && <p className="mt-1 text-xs text-[#8a887d] sm:text-sm" lang="am">{item.nameAmharic}</p>}
           </div>
-          <span className="shrink-0 text-sm font-semibold text-[#9a6c22]">{formatPrice(item.price, item.currency)}</span>
+          <span className="shrink-0 text-xs font-semibold text-[#9a6c22] sm:text-sm">{formatPrice(item.price, item.currency)}</span>
         </div>
-        {item.description && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[#77786e]">{item.description}</p>}
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-[#77786e]">
-          {item.preparationMinutes != null && <span className="inline-flex items-center gap-1"><Clock3 size={13} /> {item.preparationMinutes} min</span>}
+        {item.description && <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#77786e] sm:mt-3 sm:text-sm sm:leading-6">{item.description}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[10px] text-[#77786e] sm:mt-4 sm:gap-x-3 sm:text-[11px]">
+          {item.preparationMinutes != null && <span className="inline-flex items-center gap-1"><Clock3 size={12} /> {item.preparationMinutes} min</span>}
           {item.calories != null && <span>{item.calories} kcal</span>}
-          {item.dietary?.slice(0, 2).map((tag) => <span key={tag} className="rounded-full bg-[#edf2eb] px-2.5 py-1 text-[#41644c]">{tag.replace('-', ' ')}</span>)}
+          {item.dietary?.slice(0, 2).map((tag) => <span key={tag} className="rounded-full bg-[#edf2eb] px-2 py-1 text-[#41644c]">{tag.replace('-', ' ')}</span>)}
         </div>
       </div>
     </button>
@@ -55,6 +76,14 @@ export default function App() {
   const [activeDiet, setActiveDiet] = useState<string | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null)
+
+  const [waiterModalOpen, setWaiterModalOpen] = useState(false)
+  const [tableOrRoom, setTableOrRoom] = useState('')
+  const [waiterReason, setWaiterReason] = useState<WaiterReason | null>(null)
+  const [waiterNote, setWaiterNote] = useState('')
+  const [submittingCall, setSubmittingCall] = useState(false)
+  const [waiterError, setWaiterError] = useState<string | null>(null)
+  const [submittedCallId, setSubmittedCallId] = useState<string | null>(null)
 
   const availableItems = useMemo(() => menuItems.filter((item) => item.isAvailable !== false), [menuItems])
   const categoryIds = useMemo(() => new Set(categories.map((category) => category.id)), [categories])
@@ -75,6 +104,44 @@ export default function App() {
   }), [availableItems, activeCategory, categoryIds, search, activeDiet])
 
   const activeCategoryName = visibleCategories.find((category) => category.id === activeCategory)?.name ?? 'All dishes'
+
+  function openWaiterModal(reason: WaiterReason | null = null, note = '') {
+    setSelectedItem(null)
+    setTableOrRoom('')
+    setWaiterReason(reason)
+    setWaiterNote(note)
+    setWaiterError(null)
+    setSubmittedCallId(null)
+    setWaiterModalOpen(true)
+  }
+
+  function closeWaiterModal() {
+    if (submittingCall) return
+    setWaiterModalOpen(false)
+    setWaiterError(null)
+    setSubmittedCallId(null)
+  }
+
+  async function handleWaiterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!tableOrRoom.trim() || !waiterReason || submittingCall) return
+
+    setSubmittingCall(true)
+    setWaiterError(null)
+    try {
+      const callId = await createWaiterCall({
+        tableOrRoom: tableOrRoom.trim(),
+        serviceType: waiterReason,
+        note: waiterNote.trim(),
+      })
+      setSubmittedCallId(callId)
+    } catch (reason) {
+      console.error('[waiter-call] Failed to submit request:', reason)
+      setWaiterError(reason instanceof Error ? reason.message : 'We could not send your request. Please try again.')
+    } finally {
+      setSubmittingCall(false)
+    }
+  }
 
   return (
     <main className="min-h-screen bg-[#f5f3ec] text-[#1b352b]">
@@ -106,7 +173,7 @@ export default function App() {
         <div className="h-1 bg-gradient-to-r from-[#8e642b] via-[#e3bb6b] to-[#8e642b]" />
       </header>
 
-      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12">
+      <section className="mx-auto max-w-7xl px-5 pb-28 sm:px-8 sm:pb-20 lg:px-12">
         <div className="sticky top-0 z-20 -mx-5 border-b border-[#e7e2d6] bg-[#f5f3ec]/95 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative min-w-0 flex-1 lg:max-w-md">
@@ -114,16 +181,16 @@ export default function App() {
               <input type="text" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search dishes and ingredients..." className="h-12 w-full rounded-xl border border-[#e2ddcf] bg-white pl-11 pr-11 text-sm text-[#1b352b] outline-none transition placeholder:text-[#a09d91] focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15" />
               {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-[#77786e] hover:bg-[#f0eee7]"><X size={15} /></button>}
             </div>
-            <button type="button" onClick={() => setShowFilters((value) => !value)} className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition lg:hidden ${showFilters || activeDiet ? 'border-[#244d3a] bg-[#e8eee7] text-[#244d3a]' : 'border-[#e2ddcf] bg-white text-[#526056]'}`}><SlidersHorizontal size={16} /> Dietary filters {activeDiet && <span className="size-1.5 rounded-full bg-[#b98737]" />}</button>
+            <button type="button" onClick={() => setShowFilters((value) => !value)} className={\`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition lg:hidden \${showFilters || activeDiet ? 'border-[#244d3a] bg-[#e8eee7] text-[#244d3a]' : 'border-[#e2ddcf] bg-white text-[#526056]'}\`}><SlidersHorizontal size={16} /> Dietary filters {activeDiet && <span className="size-1.5 rounded-full bg-[#b98737]" />}</button>
           </div>
           <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {visibleCategories.map((category) => (
-              <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition ${activeCategory === category.id ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'border border-[#e3deD2] bg-white/70 text-[#666d63] hover:border-[#bda36f] hover:text-[#173f30]'}`}>{category.name}</button>
+              <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} className={\`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition \${activeCategory === category.id ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'border border-[#e3deD2] bg-white/70 text-[#666d63] hover:border-[#bda36f] hover:text-[#173f30]'}\`}>{category.name}</button>
             ))}
           </div>
-          <div className={`${showFilters ? 'flex' : 'hidden'} mt-3 flex-wrap gap-2 lg:flex`}>
+          <div className={\`\${showFilters ? 'flex' : 'hidden'} mt-3 flex-wrap gap-2 lg:flex\`}>
             {dietaryFilters.map((filter) => (
-              <button key={filter.value} type="button" onClick={() => setActiveDiet((current) => current === filter.value ? null : filter.value)} className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition ${activeDiet === filter.value ? 'border-[#52745a] bg-[#e6eee5] text-[#244d3a]' : 'border-[#e3deD2] bg-white/60 text-[#72766d] hover:border-[#bda36f]'}`}>
+              <button key={filter.value} type="button" onClick={() => setActiveDiet((current) => current === filter.value ? null : filter.value)} className={\`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition \${activeDiet === filter.value ? 'border-[#52745a] bg-[#e6eee5] text-[#244d3a]' : 'border-[#e3deD2] bg-white/60 text-[#72766d] hover:border-[#bda36f]'}\`}>
                 {activeDiet === filter.value ? <Check size={13} /> : <Leaf size={13} />}{filter.label}
               </button>
             ))}
@@ -135,15 +202,15 @@ export default function App() {
 
         <div className="flex items-end justify-between gap-4 pb-5 pt-9 sm:pt-11">
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a27b3d]">From our kitchen</p><h2 className="mt-2 font-serif text-3xl text-[#183d2f] sm:text-4xl">{activeCategoryName}</h2></div>
-          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : `${filteredItems.length} ${filteredItems.length === 1 ? 'dish' : 'dishes'}`}</p>
+          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : \`\${filteredItems.length} \${filteredItems.length === 1 ? 'dish' : 'dishes'}\`}</p>
         </div>
 
         {loading ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white"><div className="aspect-[5/3] animate-pulse bg-[#e8e5dc]" /><div className="space-y-3 p-5"><div className="h-4 w-2/3 animate-pulse rounded bg-[#e8e5dc]" /><div className="h-3 w-full animate-pulse rounded bg-[#efede7]" /><div className="h-3 w-1/2 animate-pulse rounded bg-[#efede7]" /></div></div>)}
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+            {Array.from({ length: 6 }, (_, index) => <div key={index} className="flex overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white sm:block"><div className="h-32 w-28 shrink-0 animate-pulse bg-[#e8e5dc] sm:aspect-[5/3] sm:h-auto sm:w-full" /><div className="flex-1 space-y-3 p-4"><div className="h-4 w-2/3 animate-pulse rounded bg-[#e8e5dc]" /><div className="h-3 w-full animate-pulse rounded bg-[#efede7]" /><div className="h-3 w-1/2 animate-pulse rounded bg-[#efede7]" /></div></div>)}
           </div>
         ) : filteredItems.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {filteredItems.map((item) => <DishCard key={item.id} item={item} onSelect={setSelectedItem} />)}
           </div>
         ) : (
@@ -162,6 +229,10 @@ export default function App() {
         </footer>
       </section>
 
+      <button type="button" onClick={() => openWaiterModal()} className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#173f30] px-5 py-3.5 text-sm font-semibold text-[#f4d38b] shadow-[0_8px_28px_rgba(18,48,35,0.28)] transition hover:bg-[#22523d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99a42] sm:bottom-7 sm:right-8">
+        <Bell size={17} /> Call waiter
+      </button>
+
       {selectedItem && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#10251d]/70 p-0 backdrop-blur-sm sm:items-center sm:p-5" onClick={() => setSelectedItem(null)}>
           <section role="dialog" aria-modal="true" aria-labelledby="dish-title" className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-[#fbfaf6] shadow-2xl sm:rounded-3xl" onClick={(event) => event.stopPropagation()}>
@@ -174,8 +245,56 @@ export default function App() {
               {selectedItem.description && <p className="mt-5 text-sm leading-7 text-[#6f7168]">{selectedItem.description}</p>}
               {selectedItem.portion && <p className="mt-4 text-xs text-[#77786e]">Portion: <span className="font-medium text-[#244d3a]">{selectedItem.portion}</span></p>}
               <div className="mt-5 flex flex-wrap gap-2">{selectedItem.dietary?.map((tag) => <span key={tag} className="inline-flex items-center gap-1.5 rounded-full bg-[#e9eee7] px-3 py-1.5 text-xs text-[#41644c]"><Leaf size={12} />{tag.replace('-', ' ')}</span>)}</div>
-              <button type="button" onClick={() => setSelectedItem(null)} className="mt-7 w-full rounded-xl bg-[#173f30] px-5 py-3.5 text-sm font-semibold text-[#f4d38b] transition hover:bg-[#22523d]">Back to menu</button>
+              <button type="button" onClick={() => openWaiterModal('order', 'Interested in ordering this ' + selectedItem.name)} className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f30] px-5 py-3.5 text-sm font-semibold text-[#f4d38b] transition hover:bg-[#22523d]"><Bell size={16} /> Call waiter to order</button>
             </div>
+          </section>
+        </div>
+      )}
+
+      {waiterModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#10251d]/75 p-0 backdrop-blur-sm sm:items-center sm:p-5" onClick={closeWaiterModal}>
+          <section role="dialog" aria-modal="true" aria-labelledby="waiter-title" className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#fbfaf6] p-5 shadow-2xl sm:rounded-3xl sm:p-7" onClick={(event) => event.stopPropagation()}>
+            {submittedCallId ? (
+              <div className="py-8 text-center">
+                <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#e7efe6] text-[#2f6845]"><CheckCircle2 size={32} /></span>
+                <h2 className="mt-5 font-serif text-3xl text-[#183d2f]">Request sent</h2>
+                <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#77786e]">Your request has been sent to the hotel team. A waiter will assist you shortly.</p>
+                <button type="button" onClick={closeWaiterModal} className="mt-7 w-full rounded-xl bg-[#173f30] px-5 py-3.5 text-sm font-semibold text-[#f4d38b] hover:bg-[#22523d]">Done</button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-6 flex items-start justify-between gap-4">
+                  <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a27b3d]">Guest assistance</p><h2 id="waiter-title" className="mt-1 font-serif text-3xl text-[#183d2f]">Call a waiter</h2><p className="mt-2 text-sm leading-6 text-[#77786e]">Let us know where you are and how we can help.</p></div>
+                  <button type="button" onClick={closeWaiterModal} disabled={submittingCall} aria-label="Close waiter request" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#efede6] text-[#526056] hover:bg-[#e5e1d7] disabled:opacity-50"><X size={18} /></button>
+                </div>
+                <form onSubmit={handleWaiterSubmit} className="space-y-5">
+                  <div>
+                    <label htmlFor="table-or-room" className="mb-2 block text-sm font-semibold text-[#244333]">Table / Suite number <span className="text-[#a45d3d]">*</span></label>
+                    <input id="table-or-room" type="text" required value={tableOrRoom} onChange={(event) => setTableOrRoom(event.target.value)} placeholder="Enter your table or suite number" className="h-12 w-full rounded-xl border border-[#e2ddcf] bg-white px-4 text-sm text-[#1b352b] outline-none placeholder:text-[#aaa597] focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15" />
+                  </div>
+                  <fieldset>
+                    <legend className="mb-3 text-sm font-semibold text-[#244333]">Reason for calling <span className="text-[#a45d3d]">*</span></legend>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {waiterReasons.map((reason) => (
+                        <button key={reason.value} type="button" aria-pressed={waiterReason === reason.value} onClick={() => setWaiterReason(reason.value)} className={\`rounded-xl border p-3 text-left transition \${waiterReason === reason.value ? 'border-[#315d43] bg-[#e8efe7] ring-1 ring-[#315d43]/20' : 'border-[#e5e0d5] bg-white hover:border-[#c5a66b]'}\`}>
+                          <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold text-[#244333]">{reason.label}</span><span className={\`grid size-4 place-items-center rounded-full border \${waiterReason === reason.value ? 'border-[#315d43] bg-[#315d43] text-white' : 'border-[#c9c5b9] bg-white'}\`}>{waiterReason === reason.value && <Check size={11} />}</span></span>
+                          <span className="mt-1 block text-[11px] text-[#858579]">{reason.description}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <div>
+                    <label htmlFor="waiter-note" className="mb-2 block text-sm font-semibold text-[#244333]">Additional information <span className="font-normal text-[#8b8b7e]">(optional)</span></label>
+                    <textarea id="waiter-note" rows={3} value={waiterNote} onChange={(event) => setWaiterNote(event.target.value)} placeholder="Add any details that may help us..." className="w-full resize-y rounded-xl border border-[#e2ddcf] bg-white px-4 py-3 text-sm leading-6 text-[#1b352b] outline-none placeholder:text-[#aaa597] focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15" />
+                  </div>
+                  {waiterError && <div role="alert" className="flex items-start gap-2 rounded-xl border border-[#e6c7a5] bg-[#fff8ed] p-3 text-xs leading-5 text-[#80572c]"><AlertCircle size={16} className="mt-0.5 shrink-0" />{waiterError}</div>}
+                  <button type="submit" disabled={!tableOrRoom.trim() || !waiterReason || submittingCall} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#173f30] px-5 py-3.5 text-sm font-semibold text-[#f4d38b] transition hover:bg-[#22523d] disabled:cursor-not-allowed disabled:opacity-50">
+                    {submittingCall ? <><LoaderCircle size={17} className="animate-spin" /> Sending request…</> : <><Bell size={16} /> Send request</>}
+                  </button>
+                  <p className="text-center text-[11px] text-[#929084]">Please provide your table or suite number so our team can find you.</p>
+                </form>
+              </>
+            )}
           </section>
         </div>
       )}
