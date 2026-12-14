@@ -38,7 +38,6 @@ export function useMenuData() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [loadedCollections, setLoadedCollections] = useState({ categories: false, menuItems: false })
 
   useEffect(() => {
     if (!db) {
@@ -74,7 +73,6 @@ export function useMenuData() {
         })
         setCategories(sortByOrder(next))
         categoryLoaded = true
-        setLoadedCollections((current) => ({ ...current, categories: true }))
         updateLoading()
       },
       handleError,
@@ -105,7 +103,6 @@ export function useMenuData() {
         })
         setMenuItems(sortByOrder(next))
         itemsLoaded = true
-        setLoadedCollections((current) => ({ ...current, menuItems: true }))
         updateLoading()
       },
       handleError,
@@ -117,5 +114,5 @@ export function useMenuData() {
     }
   }, [])
 
-  return { categories, menuItems, loading, error, loadedCollections }
+  return { categories, menuItems, loading, error }
 }
