@@ -16,7 +16,7 @@ service cloud.firestore {
     }
 
     match /waiterCalls/{callId} {
-      allow create: if request.auth == null
+      allow create: if (request.auth == null || isManager())
         && request.resource.data.serviceType == 'waiter'
         && request.resource.data.reason in ['bill', 'order', 'refill-water', 'urgent']
         && request.resource.data.tableOrRoom is string
