@@ -14,7 +14,7 @@ export const verifyManagerPin = onCall(
   { region: 'europe-west2', secrets: [MANAGER_PIN], maxInstances: 5 },
   async (request) => {
     const pin = typeof request.data?.pin === 'string' ? request.data.pin.trim() : ''
-    if (!/^\\d{6,12}$/.test(pin)) throw new HttpsError('invalid-argument', 'Enter a 6–12 digit manager PIN.')
+    if (!/^[0-9]{6,12}$/.test(pin)) throw new HttpsError('invalid-argument', 'Enter a 6–12 digit manager PIN.')
 
     const ip = request.rawRequest.ip || 'unknown'
     const attemptId = createHash('sha256').update(ip).digest('hex')
