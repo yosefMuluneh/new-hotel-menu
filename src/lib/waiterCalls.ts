@@ -5,7 +5,7 @@ export type WaiterReason = 'bill' | 'order' | 'refill-water' | 'urgent'
 
 type CreateWaiterCallInput = {
   tableOrRoom: string
-  serviceType: WaiterReason
+  reason: WaiterReason
   note: string
 }
 
@@ -19,7 +19,8 @@ export async function createWaiterCall(input: CreateWaiterCallInput): Promise<st
   await setDoc(callRef, {
     id: callRef.id,
     tableOrRoom: input.tableOrRoom,
-    serviceType: input.serviceType,
+    serviceType: 'waiter',
+    reason: input.reason,
     note: input.note,
     status: 'pending',
     createdAt: Date.now(),
