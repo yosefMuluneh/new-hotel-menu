@@ -44,7 +44,8 @@ export async function reorderCategories(categories: MenuCategory[]) {
 }
 export async function saveMenuItem(item: MenuItem, originalId?: string) {
   const store = database(), id = (originalId || item.id || crypto.randomUUID()).trim()
-  await setDoc(doc(store, 'menuItems', id), { ...item, id })
+  const cleanItem = Object.fromEntries(Object.entries(item).filter(([, value]) => value !== undefined))
+  await setDoc(doc(store, 'menuItems', id), { ...cleanItem, id })
   if (originalId && originalId !== id) await deleteDoc(doc(store, 'menuItems', originalId))
 }
 export async function removeMenuItem(item: MenuItem) { await deleteDoc(doc(database(), 'menuItems', item.id)) }
