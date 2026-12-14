@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Pencil, Plus, Search, Trash2, ToggleLeft, ToggleRight } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Pencil, Plus, Search, Trash2, ToggleLeft, ToggleRight } from 'lucide-react'
 import type { MenuItem } from '../../../lib/menu'
 import { useManagerMenu } from '../hooks/useManagerMenu'
 import { removeMenuItem, reorderMenuItems, saveMenuItem } from '../services/managerData'
@@ -54,7 +54,7 @@ export function MenuManagementPage() {
     {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
     <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_220px]">
       <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999487]"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search dishes…" className="h-11 w-full rounded-xl border border-[#e2ddcf] bg-white pl-10 pr-3 text-sm outline-none focus:border-[#b68a42]"/></div>
-      <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="h-11 rounded-xl border border-[#e2ddcf] bg-white px-3 text-sm"><option value="all">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+      <label className="relative block"><span className="sr-only">Filter by category</span><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="h-11 w-full appearance-none rounded-xl border border-[#e2ddcf] bg-white pl-3 pr-10 text-sm text-[#244333] outline-none transition focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15"><option value="all">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select><ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8b7956]"/></label>
     </div>
     <div className="overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white">
       {loading ? <p className="p-8 text-sm text-[#77786e]">Loading menu items…</p> : filtered.length === 0 ? <p className="p-8 text-center text-sm text-[#77786e]">No dishes match your search.</p> : filtered.map((item) => {
