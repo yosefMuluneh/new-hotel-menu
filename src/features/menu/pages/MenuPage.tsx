@@ -125,7 +125,7 @@ export default function MenuPage() {
         <footer className="mt-16 flex flex-col items-center border-t border-[#e3deD2] pt-8 text-center">
           <span className="grid size-9 place-items-center rounded-xl bg-[#173f30] text-[#e5bd70]"><UtensilsCrossed size={16} /></span>
           <p className="mt-3 text-xs font-semibold tracking-[0.16em] text-[#244d3a]">GRAND ADDIS HOTEL & SUITES</p>
-          <p className="mt-1 text-[11px] text-[#929084]">Thoughtfully simple dining.</p>
+          <div className="mt-1 flex items-center gap-2 text-[11px] text-[#929084]"><span>Thoughtfully simple dining.</span><span aria-hidden="true">·</span><a href="/manager/login" className="text-[#a39d8d] underline-offset-2 transition hover:text-[#8c6a35] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#b68a42]">Staff</a></div>
         </footer>
       </section>
 
