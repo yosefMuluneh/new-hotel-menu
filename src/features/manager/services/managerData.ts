@@ -17,7 +17,12 @@ export function subscribeManagerData(onData: (categories: MenuCategory[], items:
 }
 export async function saveCategory(category: MenuCategory, originalId?: string) {
   const store = database(), id = (originalId || category.id || crypto.randomUUID()).trim()
-  const batch = writeBatch(store); batch.set(doc(store, 'categories', id), { ...category, id })
+  const snapshot = await getDocs(collection(store, 'categories'))
+  const ordered = snapshot.docs.filter((d) => d.id !== originalId).map((d) => ({ ...d.data(), id: d.id } as MenuCategory))
+  const position = Math.max(0, Math.min(ordered.length, Math.floor(category.order ?? ordered.length + 1) - 1))
+  ordered.splice(position, 0, { ...category, id })
+  const batch = writeBatch(store)
+  ordered.forEach((entry, index) => batch.set(doc(store, 'categories', entry.id), { ...entry, order: index + 1 }))
   if (originalId && originalId !== id) {
     batch.delete(doc(store, 'categories', originalId))
     const items = await getDocs(collection(store, 'menuItems'))
