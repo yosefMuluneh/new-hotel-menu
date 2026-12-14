@@ -3,7 +3,7 @@ import { onAuthStateChanged, signInWithCustomToken, signOut, type User } from 'f
 import { httpsCallable } from 'firebase/functions'
 import { auth, functions } from '../../../lib/firebase'
 
-type AuthContextValue = { user: User | null; loading: boolean; isManager: boolean; login: (pin: string) => Promise<void>; logout: () => Promise<void> }
+type AuthContextValue = { user: User | null; loading: boolean; isManager: boolean; login: (pin: string) => Promise<void>; changePin: (newPin: string) => Promise<void>; logout: () => Promise<void> }
 const ManagerAuthContext = createContext<AuthContextValue | null>(null)
 
 export function ManagerAuthProvider({ children }: { children: ReactNode }) {
@@ -32,6 +32,11 @@ export function ManagerAuthProvider({ children }: { children: ReactNode }) {
       if (token?.claims.manager !== true) throw new Error('This account does not have manager access.')
       setUser(auth.currentUser)
       setIsManager(true)
+    },
+    async changePin(newPin) {
+      if (!functions) throw new Error('Firebase Functions is not configured.')
+      const change = httpsCallable<{ newPin: string }, { success: boolean }>(functions, 'changeManagerPin')
+      await change({ newPin })
     },
     async logout() { if (auth) await signOut(auth) },
   }), [user, loading, isManager])
