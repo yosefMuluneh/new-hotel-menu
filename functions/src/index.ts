@@ -1,14 +1,14 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { initializeApp, getApps } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
-import { getFirestore } from 'firebase-admin/firestore'
+import { Firestore } from '@google-cloud/firestore'
 import { defineSecret } from 'firebase-functions/params'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 
 const FIRESTORE_DATABASE_ID = 'ai-studio-ethiopiastartupi-ae94ad6c-6c9c-4ab7-8c0a-017735c9e53e'
 const MANAGER_PIN = defineSecret('MANAGER_PIN')
 const app = getApps()[0] ?? initializeApp()
-const store = getFirestore(app, FIRESTORE_DATABASE_ID)
+const store = new Firestore({ projectId: 'favorable-scope-slj64', databaseId: FIRESTORE_DATABASE_ID })
 
 export const verifyManagerPin = onCall(
   { region: 'europe-west2', secrets: [MANAGER_PIN], maxInstances: 5 },
