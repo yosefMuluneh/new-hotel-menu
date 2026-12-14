@@ -49,6 +49,11 @@ export async function saveMenuItem(item: MenuItem, originalId?: string) {
   if (originalId && originalId !== id) await deleteDoc(doc(store, 'menuItems', originalId))
 }
 export async function removeMenuItem(item: MenuItem) { await deleteDoc(doc(database(), 'menuItems', item.id)) }
+export async function reorderMenuItems(items: MenuItem[]) {
+  const store = database(), batch = writeBatch(store)
+  items.forEach((item, index) => batch.update(doc(store, 'menuItems', item.id), { order: index + 1 }))
+  await batch.commit()
+}
 export async function setWaiterRequestStatus(id: string, status: 'pending' | 'completed') { await updateDoc(doc(database(), 'waiterCalls', id), { status }) }
 export async function saveHotelSettings(settings: Record<string, unknown>) {
   await setDoc(doc(database(), 'hotelConfig', 'active_settings'), { ...settings, managerPin: deleteField(), id: 'active_settings', updatedAt: Date.now() }, { merge: true })
