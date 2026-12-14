@@ -65,7 +65,7 @@ export function SettingsPage() {
         <label className="text-sm font-semibold text-[#244333]">New PIN<input required type="password" inputMode="numeric" autoComplete="new-password" minLength={6} maxLength={12} pattern="[0-9]{6,12}" value={newPin} onChange={(e) => setNewPin(e.target.value)} className={field}/></label>
         <label className="text-sm font-semibold text-[#244333]">Confirm new PIN<input required type="password" inputMode="numeric" autoComplete="new-password" minLength={6} maxLength={12} pattern="[0-9]{6,12}" value={confirmPin} onChange={(e) => setConfirmPin(e.target.value)} className={field}/></label>
       </div>
-      <p className="mt-4 rounded-xl bg-[#f5f3ec] p-3 text-xs leading-5 text-[#77786e]">The PIN is salted and hashed on the server. It is never stored in the public hotel settings document or sent back to the browser.</p>
+      <p className="mt-4 rounded-xl bg-[#f5f3ec] p-3 text-xs leading-5 text-[#77786e]">The PIN is stored in the hotel settings document and checked in the browser. Anyone with access to the app can inspect it or bypass this screen.</p>
       {pinNotice && <p className="mt-4 text-sm text-[#39704b]">{pinNotice}</p>}
       {pinError && <p role="alert" className="mt-4 text-sm text-red-700">{pinError}</p>}
       <button disabled={pinBusy || !newPin || !confirmPin} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#173f30] px-5 py-3 text-sm font-semibold text-[#f4d38b] disabled:opacity-50"><KeyRound size={16}/>{pinBusy ? 'Updating PIN…' : 'Update manager PIN'}</button>
