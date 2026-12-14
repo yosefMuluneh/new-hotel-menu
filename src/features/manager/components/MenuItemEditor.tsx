@@ -256,7 +256,7 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
           {error && <p role="alert" className="flex items-start gap-2 rounded-xl border border-[#efd6cc] bg-[#fff6f2] p-3 text-xs leading-5 text-[#984c3a] sm:col-span-2"><AlertCircle size={16} className="mt-0.5 shrink-0"/>{error}</p>}
           <div className="flex justify-end gap-2 border-t border-[#eeeae1] pt-4 sm:col-span-2">
             <button type="button" onClick={onClose} className="rounded-xl border border-[#e2ddcf] px-4 py-2.5 text-sm font-medium text-[#526056] transition hover:bg-[#f5f3ec]">Cancel</button>
-            <button disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-[#173f30] px-5 py-2.5 text-sm font-semibold text-[#f4d38b] transition hover:bg-[#24533f] disabled:cursor-not-allowed disabled:opacity-50">{busy && <LoaderCircle size={15} className="animate-spin"/ >}{busy ? 'Saving dish…' : 'Save dish'}</button>
+            <button disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-[#173f30] px-5 py-2.5 text-sm font-semibold text-[#f4d38b] transition hover:bg-[#24533f] disabled:cursor-not-allowed disabled:opacity-50">{busy && <LoaderCircle size={15} className="animate-spin" />}{busy ? 'Saving dish…' : 'Save dish'}</button>
           </div>
         </form>
       </section>
