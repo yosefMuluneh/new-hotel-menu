@@ -52,8 +52,15 @@ export function useMenuData() {
       if (categoryLoaded && itemsLoaded) setLoading(false)
     }
 
-    const handleError = (reason: Error) => {
-      setError(reason.message || 'Unable to load the menu from Firebase.')
+    const handleCategoriesError = (reason: Error) => {
+      console.error('[menu] Failed to read Firestore collection "categories":', reason)
+      setError(`Categories: ${reason.message || 'Unable to read this collection.'}`)
+      setLoading(false)
+    }
+
+    const handleMenuItemsError = (reason: Error) => {
+      console.error('[menu] Failed to read Firestore collection "menuItems":', reason)
+      setError(`Menu items: ${reason.message || 'Unable to read this collection.'}`)
       setLoading(false)
     }
 
@@ -71,11 +78,14 @@ export function useMenuData() {
             order: typeof data.order === 'number' ? data.order : undefined,
           }
         })
+        if (import.meta.env.DEV) {
+          console.info(`[menu] Firestore categories: ${snapshot.size} document(s)`, snapshot.docs.map((document) => document.id))
+        }
         setCategories(sortByOrder(next))
         categoryLoaded = true
         updateLoading()
       },
-      handleError,
+      handleCategoriesError,
     )
 
     const stopMenuItems = onSnapshot(
@@ -101,11 +111,14 @@ export function useMenuData() {
             order: typeof data.order === 'number' ? data.order : undefined,
           }
         })
+        if (import.meta.env.DEV) {
+          console.info(`[menu] Firestore menuItems: ${snapshot.size} document(s)`, snapshot.docs.map((document) => document.id))
+        }
         setMenuItems(sortByOrder(next))
         itemsLoaded = true
         updateLoading()
       },
-      handleError,
+      handleMenuItemsError,
     )
 
     return () => {
