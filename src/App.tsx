@@ -131,7 +131,7 @@ export default function App() {
     try {
       const callId = await createWaiterCall({
         tableOrRoom: tableOrRoom.trim(),
-        serviceType: waiterReason,
+        reason: waiterReason,
         note: waiterNote.trim(),
       })
       setSubmittedCallId(callId)
