@@ -219,13 +219,13 @@ export default function App() {
               <input type="text" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search menu..." className="h-11 w-full rounded-xl border border-[#e2ddcf] bg-white pl-10 pr-9 text-sm text-[#1b352b] outline-none transition placeholder:text-[#a09d91] focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15" />
               {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-[#77786e] hover:bg-[#f0eee7]"><X size={14} /></button>}
             </div>
-            <button type="button" onClick={() => setShowFilters((value) => !value)} aria-expanded={showFilters} aria-label="Toggle dietary filters" className={\`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition sm:px-4 sm:text-sm \${showFilters || activeDiet ? 'border-[#244d3a] bg-[#e8eee7] text-[#244d3a]' : 'border-[#e2ddcf] bg-white text-[#526056]'}\`}>
+            <button type="button" onClick={() => setShowFilters((value) => !value)} aria-expanded={showFilters} aria-label="Toggle dietary filters" className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${showFilters || activeDiet ? 'border-[#244d3a] bg-[#e8eee7] text-[#244d3a]' : 'border-[#e2ddcf] bg-white text-[#526056]'}`}>
               <SlidersHorizontal size={15} /> <span>Filters</span>{activeDiet && <span className="size-1.5 rounded-full bg-[#b98737]" />}
             </button>
           </div>
-          <div className={\`\${showFilters ? 'flex' : 'hidden'} mt-3 flex-wrap gap-2\`}>
+          <div className={`${showFilters ? 'flex' : 'hidden'} mt-3 flex-wrap gap-2`}>
             {dietaryFilters.map((filter) => (
-              <button key={filter.value} type="button" onClick={() => setActiveDiet((current) => current === filter.value ? null : filter.value)} className={\`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition \${activeDiet === filter.value ? 'border-[#52745a] bg-[#e6eee5] text-[#244d3a]' : 'border-[#e3deD2] bg-white/60 text-[#72766d] hover:border-[#bda36f]'}\`}>
+              <button key={filter.value} type="button" onClick={() => setActiveDiet((current) => current === filter.value ? null : filter.value)} className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition ${activeDiet === filter.value ? 'border-[#52745a] bg-[#e6eee5] text-[#244d3a]' : 'border-[#e3deD2] bg-white/60 text-[#72766d] hover:border-[#bda36f]'}`}>
                 {activeDiet === filter.value ? <Check size={13} /> : <Leaf size={13} />}{filter.label}
               </button>
             ))}
@@ -233,7 +233,7 @@ export default function App() {
           </div>
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {categorySections.map((category) => (
-              <button key={category.id} type="button" onClick={() => scrollToCategory(category.id)} aria-current={activeCategory === category.id ? 'location' : undefined} className={\`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition \${activeCategory === category.id ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'border border-[#e3deD2] bg-white/70 text-[#666d63] hover:border-[#bda36f] hover:text-[#173f30]'}\`}>{category.name}</button>
+              <button key={category.id} type="button" onClick={() => scrollToCategory(category.id)} aria-current={activeCategory === category.id ? 'location' : undefined} className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition ${activeCategory === category.id ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'border border-[#e3deD2] bg-white/70 text-[#666d63] hover:border-[#bda36f] hover:text-[#173f30]'}`}>{category.name}</button>
             ))}
             {categorySections.length === 0 && <span className="px-1 py-2 text-xs text-[#858579]">Categories will appear here.</span>}
           </div>
@@ -243,7 +243,7 @@ export default function App() {
 
         <div className="flex items-end justify-between gap-4 pb-2 pt-8 sm:pt-10">
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a27b3d]">Explore our menu</p><h2 className="mt-1 font-serif text-3xl text-[#183d2f] sm:text-4xl">Made with care.</h2></div>
-          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : \`\${matchingItems.length} \${matchingItems.length === 1 ? 'dish' : 'dishes'}\`}</p>
+          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : `${matchingItems.length} ${matchingItems.length === 1 ? 'dish' : 'dishes'}`}</p>
         </div>
 
         {loading ? (
@@ -255,7 +255,7 @@ export default function App() {
             {categorySections.map((section) => (
               <section
                 key={section.id}
-                id={\`menu-section-\${section.id}\`}
+                id={`menu-section-${section.id}`}
                 data-category-section={section.id}
                 ref={(node) => { sectionRefs.current[section.id] = node }}
                 className="scroll-mt-36"
