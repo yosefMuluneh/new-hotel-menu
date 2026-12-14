@@ -1,7 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
-import { getFunctions } from 'firebase/functions'
 import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
@@ -23,11 +21,6 @@ export const firebaseApp: FirebaseApp | null = hasFirebaseConfig
   ? getApps()[0] ?? initializeApp(firebaseConfig)
   : null
 
-export const auth = firebaseApp ? getAuth(firebaseApp) : null
-export const db = firebaseApp
-  ? getFirestore(firebaseApp, FIRESTORE_DATABASE_ID)
-  : null
-
-export const functions = firebaseApp ? getFunctions(firebaseApp, 'europe-west2') : null
+export const db = firebaseApp ? getFirestore(firebaseApp, FIRESTORE_DATABASE_ID) : null
 export const storage = firebaseApp ? getStorage(firebaseApp) : null
 export const isFirebaseConfigured = Boolean(firebaseApp)
