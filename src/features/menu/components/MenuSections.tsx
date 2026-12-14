@@ -30,7 +30,7 @@ export function MenuSections({ sections, loading, searchActive, activeDiet, onCl
   }
 
   return <div className="space-y-9 sm:space-y-12">
-    {sections.map((section) => <section key={section.id} id={\`menu-section-\${section.id}\`} data-category-section={section.id} ref={(node) => { sectionRefs.current[section.id] = node }} className="scroll-mt-36">
+    {sections.map((section) => <section key={section.id} id={`menu-section-${section.id}`} data-category-section={section.id} ref={(node) => { sectionRefs.current[section.id] = node }} className="scroll-mt-36">
       <div className="mb-4 flex items-end justify-between gap-3 border-b border-[#e5dfd2] pb-3">
         <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a27b3d]">From our kitchen</p><h3 className="mt-1 font-serif text-2xl text-[#183d2f] sm:text-3xl">{section.name}</h3></div>
         <span className="shrink-0 pb-1 text-xs text-[#858579]">{section.items.length} {section.items.length === 1 ? 'dish' : 'dishes'}</span>
