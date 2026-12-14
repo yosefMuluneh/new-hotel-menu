@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { initializeApp, getApps } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -14,7 +14,7 @@ export const verifyManagerPin = onCall(
   { region: 'europe-west2', secrets: [MANAGER_PIN], maxInstances: 5 },
   async (request) => {
     const pin = typeof request.data?.pin === 'string' ? request.data.pin.trim() : ''
-    if (!pin || pin.length > 64) throw new HttpsError('invalid-argument', 'Enter a valid manager PIN.')
+    if (!/^\\d{6,12}$/.test(pin)) throw new HttpsError('invalid-argument', 'Enter a 6–12 digit manager PIN.')
 
     const ip = request.rawRequest.ip || 'unknown'
     const attemptId = createHash('sha256').update(ip).digest('hex')
@@ -37,7 +37,11 @@ export const verifyManagerPin = onCall(
     if (!allowed) throw new HttpsError('resource-exhausted', 'Too many attempts. Please wait 15 minutes and try again.')
 
     const expectedPin = MANAGER_PIN.value()
-    if (pin !== expectedPin) throw new HttpsError('permission-denied', 'Incorrect manager PIN.')
+    const supplied = Buffer.from(pin)
+    const expected = Buffer.from(expectedPin)
+    if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+      throw new HttpsError('permission-denied', 'Incorrect manager PIN.')
+    }
 
     await attemptRef.delete()
     const token = await getAuth(app).createCustomToken('hotel-manager', { manager: true })
