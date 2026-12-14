@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   AlertCircle,
   Bell,
@@ -39,36 +39,33 @@ function DishCard({ item, onSelect }: { item: MenuItem; onSelect: (item: MenuIte
     <button
       type="button"
       onClick={() => onSelect(item)}
-      className="group flex w-full flex-row overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white text-left shadow-[0_3px_14px_rgba(18,48,35,0.035)] transition duration-200 hover:-translate-y-0.5 hover:border-[#c99a42]/60 hover:shadow-[0_14px_35px_rgba(18,48,35,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99a42] sm:block"
+      className="group flex min-h-[142px] w-full overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white text-left shadow-[0_3px_14px_rgba(18,48,35,0.035)] transition duration-200 hover:-translate-y-0.5 hover:border-[#c99a42]/60 hover:shadow-[0_14px_35px_rgba(18,48,35,0.11)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c99a42] sm:block sm:min-h-0"
     >
-      <div className="relative h-32 w-28 shrink-0 overflow-hidden bg-[#e9e6dc] sm:h-auto sm:aspect-[5/3] sm:w-full">
+      <div className="relative w-[34%] min-w-[108px] max-w-[132px] shrink-0 self-stretch overflow-hidden bg-[#e9e6dc] sm:h-auto sm:aspect-[5/3] sm:w-full sm:max-w-none">
         {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" onError={(event) => { event.currentTarget.style.display = 'none' }} />
+          <img src={item.imageUrl} alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 sm:static" onError={(event) => { event.currentTarget.style.display = 'none' }} />
         ) : (
-          <div className="grid h-full place-items-center text-[#9b9b87]"><UtensilsCrossed size={27} strokeWidth={1.3} /></div>
+          <div className="absolute inset-0 grid place-items-center text-[#9b9b87] sm:static sm:h-full"><UtensilsCrossed size={27} strokeWidth={1.3} /></div>
         )}
         {item.isPopular && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-[#173f30] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.08em] text-[#f4d38b] sm:left-3 sm:top-3 sm:px-3 sm:py-1.5 sm:text-[10px] sm:tracking-[0.12em]"><Flame size={10} /> Popular</span>}
         {!item.isAvailable && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-1 text-[8px] font-semibold uppercase tracking-wider text-white sm:bottom-auto sm:left-auto sm:right-3 sm:top-3 sm:px-3 sm:text-[10px]">Unavailable</span>}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:p-4 sm:py-5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h3 className="font-semibold leading-snug text-[#183d2f] group-hover:text-[#9a6c22] sm:text-base">{item.name}</h3>
-            {item.nameAmharic && <p className="mt-1 text-xs text-[#8a887d] sm:text-sm" lang="am">{item.nameAmharic}</p>}
-          </div>
-          <span className="shrink-0 text-xs font-semibold text-[#9a6c22] sm:text-sm">{formatPrice(item.price, item.currency)}</span>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-3 sm:p-4 sm:py-5">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-2 gap-y-1">
+          <h3 className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.3] text-[#183d2f] group-hover:text-[#9a6c22] sm:text-base">{item.name}</h3>
+          <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold leading-5 text-[#9a6c22] sm:text-sm">{formatPrice(item.price, item.currency)}</span>
         </div>
-        {item.description && <p className="mt-2 line-clamp-2 text-xs leading-5 text-[#77786e] sm:mt-3 sm:text-sm sm:leading-6">{item.description}</p>}
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[10px] text-[#77786e] sm:mt-4 sm:gap-x-3 sm:text-[11px]">
-          {item.preparationMinutes != null && <span className="inline-flex items-center gap-1"><Clock3 size={12} /> {item.preparationMinutes} min</span>}
-          {item.calories != null && <span>{item.calories} kcal</span>}
-          {item.dietary?.slice(0, 2).map((tag) => <span key={tag} className="rounded-full bg-[#edf2eb] px-2 py-1 text-[#41644c]">{tag.replace('-', ' ')}</span>)}
+        {item.nameAmharic && <p className="line-clamp-1 text-[11px] leading-4 text-[#8a887d] sm:text-sm" lang="am">{item.nameAmharic}</p>}
+        {item.description && <p className="line-clamp-2 text-[11px] leading-[1.45] text-[#77786e] sm:mt-1 sm:text-sm sm:leading-6">{item.description}</p>}
+        <div className="mt-0.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-hidden text-[10px] leading-5 text-[#77786e] sm:mt-2 sm:gap-3 sm:text-[11px]">
+          {item.preparationMinutes != null && <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"><Clock3 size={11} /> {item.preparationMinutes} min</span>}
+          {item.calories != null && <span className="shrink-0 whitespace-nowrap">{item.calories} kcal</span>}
+          {item.dietary?.slice(0, 1).map((tag) => <span key={tag} className="max-w-[82px] truncate rounded-full bg-[#edf2eb] px-2 py-0.5 text-[#41644c]">{tag.replace('-', ' ')}</span>)}
         </div>
       </div>
     </button>
   )
 }
-
 export default function App() {
   const { categories, menuItems, loading, error } = useMenuData()
   const [activeCategory, setActiveCategory] = useState('all')
@@ -88,22 +85,63 @@ export default function App() {
   const availableItems = useMemo(() => menuItems.filter((item) => item.isAvailable !== false), [menuItems])
   const categoryIds = useMemo(() => new Set(categories.map((category) => category.id)), [categories])
   const hasUncategorisedItems = availableItems.some((item) => !categoryIds.has(item.categoryId))
-  const visibleCategories = useMemo(() => [
-    { id: 'all', name: 'All dishes' },
-    ...categories,
-    ...(hasUncategorisedItems ? [{ id: '__more__', name: 'More...' }] : []),
-  ], [categories, hasUncategorisedItems])
+  const searchTerm = search.trim().toLocaleLowerCase()
 
-  const filteredItems = useMemo(() => availableItems.filter((item) => {
-    const matchesCategory = activeCategory === 'all'
-      || (activeCategory === '__more__' ? !categoryIds.has(item.categoryId) : item.categoryId === activeCategory)
-    const term = search.trim().toLocaleLowerCase()
-    const matchesSearch = !term || [item.name, item.nameAmharic, item.description].some((value) => value?.toLocaleLowerCase().includes(term))
+  const matchingItems = useMemo(() => availableItems.filter((item) => {
+    const matchesSearch = !searchTerm || [item.name, item.nameAmharic, item.description].some((value) => value?.toLocaleLowerCase().includes(searchTerm))
     const matchesDiet = !activeDiet || item.dietary?.includes(activeDiet)
-    return matchesCategory && matchesSearch && matchesDiet
-  }), [availableItems, activeCategory, categoryIds, search, activeDiet])
+    return matchesSearch && matchesDiet
+  }), [availableItems, searchTerm, activeDiet])
 
-  const activeCategoryName = visibleCategories.find((category) => category.id === activeCategory)?.name ?? 'All dishes'
+  const categorySections = useMemo(() => {
+    const sections = categories.map((category) => ({
+      id: category.id,
+      name: category.name,
+      items: matchingItems.filter((item) => item.categoryId === category.id),
+    }))
+    if (hasUncategorisedItems) {
+      sections.push({
+        id: '__more__',
+        name: 'More...',
+        items: matchingItems.filter((item) => !categoryIds.has(item.categoryId)),
+      })
+    }
+    return sections.filter((section) => section.items.length > 0)
+  }, [categories, matchingItems, hasUncategorisedItems, categoryIds])
+
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
+  const visibleCategoryIds = categorySections.map((section) => section.id)
+
+  useEffect(() => {
+    if (!visibleCategoryIds.length) {
+      setActiveCategory('')
+      return
+    }
+    if (!visibleCategoryIds.includes(activeCategory)) setActiveCategory(visibleCategoryIds[0])
+  }, [activeCategory, visibleCategoryIds.join('|')])
+
+  useEffect(() => {
+    const nodes = Object.entries(sectionRefs.current).filter(([id, node]) => visibleCategoryIds.includes(id) && node)
+    if (!nodes.length) return
+
+    const observer = new IntersectionObserver((entries) => {
+      const candidates = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (candidates[0]) {
+        const nextId = (candidates[0].target as HTMLElement).dataset.categorySection
+        if (nextId) setActiveCategory(nextId)
+      }
+    }, { rootMargin: '-155px 0px -65% 0px', threshold: 0 })
+
+    nodes.forEach(([, node]) => node && observer.observe(node))
+    return () => observer.disconnect()
+  }, [visibleCategoryIds.join('|'), loading])
+
+  function scrollToCategory(categoryId: string) {
+    setActiveCategory(categoryId)
+    sectionRefs.current[categoryId]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   function openWaiterModal(reason: WaiterReason | null = null, note = '') {
     setSelectedItem(null)
@@ -174,51 +212,73 @@ export default function App() {
       </header>
 
       <section className="mx-auto max-w-7xl px-5 pb-28 sm:px-8 sm:pb-20 lg:px-12">
-        <div className="sticky top-0 z-20 -mx-5 border-b border-[#e7e2d6] bg-[#f5f3ec]/95 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative min-w-0 flex-1 lg:max-w-md">
-              <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b8b7e]" />
-              <input type="text" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search dishes and ingredients..." className="h-12 w-full rounded-xl border border-[#e2ddcf] bg-white pl-11 pr-11 text-sm text-[#1b352b] outline-none transition placeholder:text-[#a09d91] focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15" />
-              {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-[#77786e] hover:bg-[#f0eee7]"><X size={15} /></button>}
+        <div className="sticky top-0 z-20 -mx-5 border-b border-[#e7e2d6] bg-[#f5f3ec]/95 px-5 py-3 backdrop-blur-md sm:-mx-8 sm:px-8 sm:py-4 lg:-mx-12 lg:px-12">
+          <div className="flex items-center gap-2.5">
+            <div className="relative min-w-0 flex-1">
+              <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b8b7e]" />
+              <input type="text" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search menu..." className="h-11 w-full rounded-xl border border-[#e2ddcf] bg-white pl-10 pr-9 text-sm text-[#1b352b] outline-none transition placeholder:text-[#a09d91] focus:border-[#b68a42] focus:ring-2 focus:ring-[#b68a42]/15" />
+              {search && <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-[#77786e] hover:bg-[#f0eee7]"><X size={14} /></button>}
             </div>
-            <button type="button" onClick={() => setShowFilters((value) => !value)} className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition lg:hidden ${showFilters || activeDiet ? 'border-[#244d3a] bg-[#e8eee7] text-[#244d3a]' : 'border-[#e2ddcf] bg-white text-[#526056]'}`}><SlidersHorizontal size={16} /> Dietary filters {activeDiet && <span className="size-1.5 rounded-full bg-[#b98737]" />}</button>
+            <button type="button" onClick={() => setShowFilters((value) => !value)} aria-expanded={showFilters} aria-label="Toggle dietary filters" className={\`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition sm:px-4 sm:text-sm \${showFilters || activeDiet ? 'border-[#244d3a] bg-[#e8eee7] text-[#244d3a]' : 'border-[#e2ddcf] bg-white text-[#526056]'}\`}>
+              <SlidersHorizontal size={15} /> <span>Filters</span>{activeDiet && <span className="size-1.5 rounded-full bg-[#b98737]" />}
+            </button>
           </div>
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {visibleCategories.map((category) => (
-              <button key={category.id} type="button" onClick={() => setActiveCategory(category.id)} className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition ${activeCategory === category.id ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'border border-[#e3deD2] bg-white/70 text-[#666d63] hover:border-[#bda36f] hover:text-[#173f30]'}`}>{category.name}</button>
-            ))}
-          </div>
-          <div className={`${showFilters ? 'flex' : 'hidden'} mt-3 flex-wrap gap-2 lg:flex`}>
+          <div className={\`\${showFilters ? 'flex' : 'hidden'} mt-3 flex-wrap gap-2\`}>
             {dietaryFilters.map((filter) => (
-              <button key={filter.value} type="button" onClick={() => setActiveDiet((current) => current === filter.value ? null : filter.value)} className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition ${activeDiet === filter.value ? 'border-[#52745a] bg-[#e6eee5] text-[#244d3a]' : 'border-[#e3deD2] bg-white/60 text-[#72766d] hover:border-[#bda36f]'}`}>
+              <button key={filter.value} type="button" onClick={() => setActiveDiet((current) => current === filter.value ? null : filter.value)} className={\`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs transition \${activeDiet === filter.value ? 'border-[#52745a] bg-[#e6eee5] text-[#244d3a]' : 'border-[#e3deD2] bg-white/60 text-[#72766d] hover:border-[#bda36f]'}\`}>
                 {activeDiet === filter.value ? <Check size={13} /> : <Leaf size={13} />}{filter.label}
               </button>
             ))}
             {activeDiet && <button type="button" onClick={() => setActiveDiet(null)} className="px-2 text-xs text-[#8c6a35] underline underline-offset-2">Clear filter</button>}
           </div>
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categorySections.map((category) => (
+              <button key={category.id} type="button" onClick={() => scrollToCategory(category.id)} aria-current={activeCategory === category.id ? 'location' : undefined} className={\`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition \${activeCategory === category.id ? 'bg-[#173f30] text-[#f4d38b] shadow-sm' : 'border border-[#e3deD2] bg-white/70 text-[#666d63] hover:border-[#bda36f] hover:text-[#173f30]'}\`}>{category.name}</button>
+            ))}
+            {categorySections.length === 0 && <span className="px-1 py-2 text-xs text-[#858579]">Categories will appear here.</span>}
+          </div>
         </div>
 
         {error && <div role="alert" className="mt-8 flex items-start gap-3 rounded-xl border border-[#e6c7a5] bg-[#fff8ed] p-4 text-sm text-[#80572c]"><AlertCircle size={18} className="mt-0.5 shrink-0" /><div><p className="font-semibold">We couldn’t load the menu</p><p className="mt-1 break-words text-xs leading-5">{error}</p><p className="mt-2 text-xs">Check your Firebase configuration and Firestore read permissions.</p></div></div>}
 
-        <div className="flex items-end justify-between gap-4 pb-5 pt-9 sm:pt-11">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a27b3d]">From our kitchen</p><h2 className="mt-2 font-serif text-3xl text-[#183d2f] sm:text-4xl">{activeCategoryName}</h2></div>
-          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : `${filteredItems.length} ${filteredItems.length === 1 ? 'dish' : 'dishes'}`}</p>
+        <div className="flex items-end justify-between gap-4 pb-2 pt-8 sm:pt-10">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a27b3d]">Explore our menu</p><h2 className="mt-1 font-serif text-3xl text-[#183d2f] sm:text-4xl">Made with care.</h2></div>
+          <p className="pb-1 text-xs text-[#858579]">{loading ? 'Loading menu…' : \`\${matchingItems.length} \${matchingItems.length === 1 ? 'dish' : 'dishes'}\`}</p>
         </div>
 
         {loading ? (
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => <div key={index} className="flex overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white sm:block"><div className="h-32 w-28 shrink-0 animate-pulse bg-[#e8e5dc] sm:aspect-[5/3] sm:h-auto sm:w-full" /><div className="flex-1 space-y-3 p-4"><div className="h-4 w-2/3 animate-pulse rounded bg-[#e8e5dc]" /><div className="h-3 w-full animate-pulse rounded bg-[#efede7]" /><div className="h-3 w-1/2 animate-pulse rounded bg-[#efede7]" /></div></div>)}
+            {Array.from({ length: 6 }, (_, index) => <div key={index} className="flex min-h-[142px] overflow-hidden rounded-2xl border border-[#e6e1d5] bg-white sm:block"><div className="h-auto w-[34%] min-w-[108px] animate-pulse bg-[#e8e5dc] sm:aspect-[5/3] sm:w-full" /><div className="flex-1 space-y-3 p-4"><div className="h-4 w-2/3 animate-pulse rounded bg-[#e8e5dc]" /><div className="h-3 w-full animate-pulse rounded bg-[#efede7]" /><div className="h-3 w-1/2 animate-pulse rounded bg-[#efede7]" /></div></div>)}
           </div>
-        ) : filteredItems.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-            {filteredItems.map((item) => <DishCard key={item.id} item={item} onSelect={setSelectedItem} />)}
+        ) : categorySections.length > 0 ? (
+          <div className="space-y-9 sm:space-y-12">
+            {categorySections.map((section) => (
+              <section
+                key={section.id}
+                id={\`menu-section-\${section.id}\`}
+                data-category-section={section.id}
+                ref={(node) => { sectionRefs.current[section.id] = node }}
+                className="scroll-mt-36"
+              >
+                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[#e5dfd2] pb-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a27b3d]">From our kitchen</p>
+                    <h3 className="mt-1 font-serif text-2xl text-[#183d2f] sm:text-3xl">{section.name}</h3>
+                  </div>
+                  <span className="shrink-0 pb-1 text-xs text-[#858579]">{section.items.length} {section.items.length === 1 ? 'dish' : 'dishes'}</span>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+                  {section.items.map((item) => <DishCard key={item.id} item={item} onSelect={setSelectedItem} />)}
+                </div>
+              </section>
+            ))}
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#d9d3c5] bg-white/60 px-6 py-16 text-center">
             <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#e9eee7] text-[#52745a]"><Search size={20} /></span>
             <h3 className="mt-4 font-serif text-2xl text-[#183d2f]">Nothing on the menu yet</h3>
-            <p className="mt-2 text-sm text-[#858579]">{search || activeDiet ? 'Try changing your search or filters.' : 'There are no available dishes in this section right now.'}</p>
-            {(search || activeDiet || activeCategory !== 'all') && <button type="button" onClick={() => { setSearch(''); setActiveDiet(null); setActiveCategory('all') }} className="mt-5 text-xs font-semibold text-[#936a2b] underline underline-offset-4">Clear filters</button>}
+            <p className="mt-2 text-sm text-[#858579]">{search || activeDiet ? 'Try changing your search or filters.' : 'There are no available dishes right now.'}</p>
+            {(search || activeDiet) && <button type="button" onClick={() => { setSearch(''); setActiveDiet(null) }} className="mt-5 text-xs font-semibold text-[#936a2b] underline underline-offset-4">Clear filters</button>}
           </div>
         )}
 
