@@ -1,0 +1,5 @@
+type Props={open:boolean;title:string;message:string;confirmLabel?:string;busy?:boolean;onCancel:()=>void;onConfirm:()=>void}
+export function ConfirmDialog({open,title,message,confirmLabel='Delete',busy=false,onCancel,onConfirm}:Props){
+ if(!open)return null
+ return <div className="fixed inset-0 z-[80] grid place-items-center bg-[#10251d]/65 p-4 backdrop-blur-sm" onClick={onCancel}><section role="alertdialog" aria-modal="true" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={e=>e.stopPropagation()}><h2 className="font-serif text-2xl text-[#183d2f]">{title}</h2><p className="mt-3 text-sm leading-6 text-[#77786e]">{message}</p><div className="mt-7 flex justify-end gap-2"><button disabled={busy} onClick={onCancel} className="rounded-xl border border-[#e2ddcf] px-4 py-2.5 text-sm text-[#526056]">Cancel</button><button disabled={busy} onClick={onConfirm} className="rounded-xl bg-[#9a4938] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy?'Working…':confirmLabel}</button></div></section></div>
+}
