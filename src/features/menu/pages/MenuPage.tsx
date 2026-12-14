@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, Bell, UtensilsCrossed } from 'lucide-react'
+import { AlertCircle, UtensilsCrossed } from 'lucide-react'
 import { useMenuData, type MenuItem } from '../../../lib/menu'
 import type { WaiterReason } from '../../../lib/waiterCalls'
 import { MenuHeader } from '../components/MenuHeader'
