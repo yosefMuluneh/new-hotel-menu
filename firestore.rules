@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isManager() {
+      return request.auth != null && request.auth.token.manager == true;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isManager();
+    }
+
+    match /menuItems/{menuItemId} {
+      allow read: if true;
+      allow create, update, delete: if isManager();
+    }
+
+    match /waiterCalls/{callId} {
+      allow create: if request.auth == null
+        && request.resource.data.serviceType == 'waiter'
+        && request.resource.data.reason in ['bill', 'order', 'refill-water', 'urgent']
+        && request.resource.data.tableOrRoom is string
+        && request.resource.data.tableOrRoom.size() > 0
+        && request.resource.data.tableOrRoom.size() <= 40
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is int;
+      allow read, update, delete: if isManager();
+    }
+
+    // This document may contain legacy sensitive fields. It is never public.
+    match /hotelConfig/{configId} {
+      allow read, create, update, delete: if isManager();
+    }
+
+    // Server-only login throttling state.
+    match /managerLoginAttempts/{attemptId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
