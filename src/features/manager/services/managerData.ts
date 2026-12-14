@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch, getDocs } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch, getDocs } from 'firebase/firestore'
 import { db } from '../../../lib/firebase'
 import type { MenuCategory, MenuItem } from '../../../lib/menu'
 function database() { if (!db) throw new Error('Firestore is not configured.'); return db }
@@ -34,7 +34,7 @@ export async function saveMenuItem(item: MenuItem, originalId?: string) {
 export async function removeMenuItem(item: MenuItem) { await deleteDoc(doc(database(), 'menuItems', item.id)) }
 export async function setWaiterRequestStatus(id: string, status: 'pending' | 'completed') { await updateDoc(doc(database(), 'waiterCalls', id), { status }) }
 export async function saveHotelSettings(settings: Record<string, unknown>) {
-  await setDoc(doc(database(), 'hotelConfig', 'active_settings'), { ...settings, id: 'active_settings', updatedAt: Date.now() }, { merge: true })
+  await setDoc(doc(database(), 'hotelConfig', 'active_settings'), { ...settings, managerPin: deleteField(), id: 'active_settings', updatedAt: Date.now() }, { merge: true })
 }
 export type WaiterRequest = { id: string; tableOrRoom: string; serviceType?: string; reason?: string; note?: string; status: string; createdAt: number }
 export function subscribeWaiterRequests(callback: (requests: WaiterRequest[]) => void, onError: (error: Error) => void) {
