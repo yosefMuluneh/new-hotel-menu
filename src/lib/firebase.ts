@@ -1,6 +1,8 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
+import { getFunctions } from 'firebase/functions'
+import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -26,4 +28,6 @@ export const db = firebaseApp
   ? getFirestore(firebaseApp, FIRESTORE_DATABASE_ID)
   : null
 
+export const functions = firebaseApp ? getFunctions(firebaseApp, 'europe-west2') : null
+export const storage = firebaseApp ? getStorage(firebaseApp) : null
 export const isFirebaseConfigured = Boolean(firebaseApp)
