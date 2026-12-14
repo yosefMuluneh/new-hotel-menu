@@ -1,4 +1,5 @@
-import { Search, UtensilsCrossed } from 'lucide-react'
+import { Search } from 'lucide-react'
+import type { MutableRefObject } from 'react'
 import type { MenuItem } from '../../../lib/menu'
 import { DishCard } from './DishCard'
 
@@ -11,7 +12,7 @@ type Props = {
   activeDiet: boolean
   onClearFilters: () => void
   onSelectDish: (item: MenuItem) => void
-  sectionRefs: React.MutableRefObject<Record<string, HTMLElement | null>>
+  sectionRefs: MutableRefObject<Record<string, HTMLElement | null>>
 }
 
 export function MenuSections({ sections, loading, searchActive, activeDiet, onClearFilters, onSelectDish, sectionRefs }: Props) {
