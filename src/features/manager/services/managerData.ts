@@ -1,4 +1,4 @@
-import { collection, deleteDoc, deleteField, doc, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch, getDocs } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, onSnapshot, query, setDoc, updateDoc, writeBatch, getDocs } from 'firebase/firestore'
 import { db } from '../../../lib/firebase'
 import type { MenuCategory, MenuItem } from '../../../lib/menu'
 function database() { if (!db) throw new Error('Firestore is not configured.'); return db }
@@ -7,8 +7,8 @@ export function subscribeManagerData(onData: (categories: MenuCategory[], items:
   const store = database(); let categories: MenuCategory[] = [], items: MenuItem[] = []
   let categoriesReady = false, itemsReady = false
   const publish = () => { if (categoriesReady && itemsReady) onData(categories, items) }
-  const stopCategories = onSnapshot(query(collection(store, 'categories'), orderBy('order')), (snapshot) => {
-    categories = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as MenuCategory)); categoriesReady = true; publish()
+  const stopCategories = onSnapshot(collection(store, 'categories'), (snapshot) => {
+    categories = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as MenuCategory)).sort((a,b)=>(a.order??999999)-(b.order??999999)); categoriesReady = true; publish()
   }, onError)
   const stopItems = onSnapshot(collection(store, 'menuItems'), (snapshot) => {
     items = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as MenuItem)).sort((a,b) => (a.order ?? 999999) - (b.order ?? 999999)); itemsReady = true; publish()
@@ -25,7 +25,18 @@ export async function saveCategory(category: MenuCategory, originalId?: string) 
   }
   await batch.commit()
 }
-export async function removeCategory(category: MenuCategory) { await deleteDoc(doc(database(), 'categories', category.id)) }
+export async function removeCategory(category: MenuCategory) {
+  const store = database(), snapshot = await getDocs(collection(store, 'categories'))
+  const remaining = snapshot.docs.filter((d) => d.id !== category.id).map((d) => ({ id:d.id, order:Number(d.data().order ?? 999999) })).sort((a,b)=>a.order-b.order)
+  const batch = writeBatch(store); batch.delete(doc(store, 'categories', category.id))
+  remaining.forEach((entry,index)=>batch.update(doc(store,'categories',entry.id),{order:index+1}))
+  await batch.commit()
+}
+export async function reorderCategories(categories: MenuCategory[]) {
+  const store = database(), batch = writeBatch(store)
+  categories.forEach((category,index)=>batch.update(doc(store,'categories',category.id),{order:index+1}))
+  await batch.commit()
+}
 export async function saveMenuItem(item: MenuItem, originalId?: string) {
   const store = database(), id = (originalId || item.id || crypto.randomUUID()).trim()
   await setDoc(doc(store, 'menuItems', id), { ...item, id })
