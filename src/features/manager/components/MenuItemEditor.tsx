@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { AlertCircle, CheckCircle2, ChevronDown, ImagePlus, Link2, LoaderCircle, Upload, X } from 'lucide-react'
-import { uploadFiles } from '../../../lib/uploadthing'
+import { uploadMenuImage } from '../../../lib/imagekit'
 import type { MenuCategory, MenuItem } from '../../../lib/menu'
 
 type Props = {
@@ -105,12 +105,7 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
     try {
       if (imageMode === 'upload' && imageFile) {
         try {
-          const uploaded = await uploadFiles('menuImage', { files: [imageFile] })
-          const uploadedImage = uploaded[0]
-          // UploadThing v7 returns the public file URL as `url`.
-          // `ufsUrl` belongs to the server-side callback file object.
-          if (!uploadedImage?.url) throw new Error('Upload completed but no image URL was returned.')
-          finalImage = uploadedImage.url
+          finalImage = await uploadMenuImage(imageFile)
         } catch (uploadError) {
           throw new Error(getUploadError(uploadError))
         }
