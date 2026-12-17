@@ -3,12 +3,17 @@ import { createRouteHandler, createUploadthing, type FileRouter } from 'uploadth
 const f = createUploadthing()
 
 export const ourFileRouter = {
-  menuImage: f({
-    image: {
-      maxFileSize: '4MB',
-      maxFileCount: 1,
+  menuImage: f(
+    {
+      image: {
+        maxFileSize: '4MB',
+        maxFileCount: 1,
+      },
     },
-  }).onUploadComplete(async ({ file }) => ({ url: file.ufsUrl })),
+    // The menu only needs the uploaded file URL; don't hold the client
+    // save flow open while UploadThing returns optional callback data.
+    { awaitServerData: false },
+  ).onUploadComplete(async ({ file }) => ({ url: file.ufsUrl })),
 } satisfies FileRouter
 
 const handler = createRouteHandler({
