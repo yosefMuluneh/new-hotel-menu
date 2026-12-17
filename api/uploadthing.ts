@@ -11,7 +11,13 @@ export const ourFileRouter = {
   }).onUploadComplete(async ({ file }) => ({ url: file.ufsUrl })),
 } satisfies FileRouter
 
-const handler = createRouteHandler({ router: ourFileRouter })
+const handler = createRouteHandler({
+  router: ourFileRouter,
+  config: {
+    logLevel: 'Debug',
+    logFormat: 'pretty',
+  },
+})
 
 // Vercel runs this endpoint on its Edge runtime, which supports the Fetch API
 // used by UploadThing's framework-agnostic server adapter.
