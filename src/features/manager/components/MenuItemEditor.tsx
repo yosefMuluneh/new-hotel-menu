@@ -107,8 +107,10 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
         try {
           const uploaded = await uploadFiles('menuImage', { files: [imageFile] })
           const uploadedImage = uploaded[0]
-          if (!uploadedImage?.ufsUrl) throw new Error('Upload completed but no image URL was returned.')
-          finalImage = uploadedImage.ufsUrl
+          // UploadThing v7 returns the public file URL as `url`.
+          // `ufsUrl` belongs to the server-side callback file object.
+          if (!uploadedImage?.url) throw new Error('Upload completed but no image URL was returned.')
+          finalImage = uploadedImage.url
         } catch (uploadError) {
           throw new Error(getUploadError(uploadError))
         }
@@ -188,7 +190,7 @@ export function MenuItemEditor({ open, item, categories, onClose, onSave }: Prop
 
             {imageMode === 'upload' ? (
               <label className="group flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#d8d3c5] bg-[#faf9f5] p-4 text-center transition hover:border-[#b68a42] hover:bg-[#f7f4eb]">
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={event => { setImageFile(event.target.files?.[0] || null); setError('') }}/>
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={event => { setImageFile(event.target.files?.[0] || null); setError('')}}/>
                 {filePreview ? (
                   <div className="flex w-full items-center gap-4 text-left">
                     <img src={filePreview} alt="Selected dish preview" className="size-20 rounded-xl object-cover shadow-sm"/>
