@@ -10,12 +10,12 @@
     "typecheck": "tsc -b --pretty"
   },
   "dependencies": {
+    "@imagekit/javascript": "^5.0.0",
     "firebase": "^12.6.0",
     "lucide-react": "^0.468.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.9.6",
-    "uploadthing": "^7.7.4"
+    "react-router-dom": "^7.9.6"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.17",
