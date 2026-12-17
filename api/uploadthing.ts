@@ -15,7 +15,7 @@ const handler = createRouteHandler({
   router: ourFileRouter,
   config: {
     logLevel: 'Debug',
-    logFormat: 'pretty',
+    logFormat: 'json',
   },
 })
 
